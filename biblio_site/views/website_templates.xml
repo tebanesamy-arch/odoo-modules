@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Page /livres : la liste -->
+    <template id="livres_liste" name="Nos livres">
+        <t t-call="website.layout">
+            <div id="wrap" class="container py-5">
+                <h1>Nos livres</h1>
+                <ul class="list-unstyled">
+                    <li t-foreach="books" t-as="book" class="mb-3">
+                        <!-- t-attf-href : #{book.id} est remplacé par l'id du livre -->
+                        <a t-attf-href="/livres/#{book.id}"><strong t-out="book.name"/></a>
+                        <span> de </span><span t-out="book.author"/>
+                        <span t-if="book.copies_available &gt; 0" class="badge text-bg-success">Disponible</span>
+                        <span t-else="" class="badge text-bg-secondary">Tous empruntés</span>
+                    </li>
+                </ul>
+            </div>
+        </t>
+    </template>
+
+    <!-- Page /livres/<id> : la fiche d'un livre -->
+    <template id="livre_detail" name="Fiche livre">
+        <t t-call="website.layout">
+            <div id="wrap" class="container py-5">
+                <a href="/livres">← Retour aux livres</a>
+                <h1 class="mt-3" t-out="book.name"/>
+                <p><strong>Auteur :</strong> <span t-out="book.author"/></p>
+                <p t-out="book.summary"/>
+                <p><strong>Exemplaires disponibles :</strong> <span t-out="book.copies_available"/></p>
+                <!-- la note interne n'est JAMAIS affichée -->
+            </div>
+        </t>
+    </template>
+
+    <!-- Lien "Nos livres" dans le menu du site -->
+    <record id="menu_livres" model="website.menu">
+        <field name="name">Nos livres</field>
+        <field name="url">/livres</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence">50</field>
+    </record>
+</odoo>
