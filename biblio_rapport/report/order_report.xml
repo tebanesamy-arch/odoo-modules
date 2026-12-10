@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1) L'ACTION DE RAPPORT : ajoute "Bon de commande" dans le menu Imprimer d'un bon -->
+    <record id="action_report_biblio_order" model="ir.actions.report">
+        <field name="name">Bon de commande</field>
+        <field name="model">biblio.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">biblio_rapport.report_biblio_order</field>
+        <field name="report_file">biblio_rapport.report_biblio_order</field>
+        <!-- nom du fichier PDF : "Bon de commande - BC-0001" -->
+        <field name="print_report_name">'Bon de commande - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_biblio_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- 2) LE TEMPLATE QWEB : le contenu du PDF -->
+    <template id="report_biblio_order">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- numéro, librairie, date -->
+                        <h2>Bon de commande <span t-field="doc.name"/></h2>
+                        <p>
+                            <strong>Librairie :</strong> <span t-field="doc.supplier"/><br/>
+                            <strong>Date :</strong> <span t-field="doc.date"/>
+                        </p>
+
+                        <!-- tableau des lignes, seulement s'il y en a -->
+                        <t t-if="doc.line_ids">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Livre</th>
+                                        <th class="text-end">Quantité</th>
+                                        <th class="text-end">Prix unitaire</th>
+                                        <th class="text-end">Sous-total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="doc.line_ids" t-as="line">
+                                        <td><span t-field="line.description"/></td>
+                                        <td class="text-end"><span t-field="line.quantity"/></td>
+                                        <td class="text-end"><span t-field="line.unit_price"/></td>
+                                        <td class="text-end"><span t-field="line.subtotal"/></td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Total</strong></td>
+                                        <td class="text-end"><strong><span t-field="doc.amount_total"/></strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </t>
+                        <t t-else="">
+                            <p>Aucune ligne sur ce bon.</p>
+                        </t>
+
+                        <!-- payé ou pas -->
+                        <p t-if="doc.paid"><strong>Payé</strong></p>
+                        <p t-else=""><strong>À payer à la livraison</strong></p>
+
+                        <!-- zone de signature -->
+                        <div style="margin-top: 60px;">
+                            <p>Signature du responsable :</p>
+                            <div style="border-bottom: 1px solid black; width: 250px; height: 60px;"></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

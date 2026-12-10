@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="order_1" model="biblio.order">
+        <field name="name">BC-0001</field>
+        <field name="supplier">Librairie du Parc</field>
+        <field name="line_ids" eval="[
+            (0, 0, {'description': 'Objectif Lune', 'quantity': 2, 'unit_price': 12.5}),
+            (0, 0, {'description': 'Stupeur et tremblements', 'quantity': 3, 'unit_price': 8}),
+            (0, 0, {'description': 'Le Petit Prince', 'quantity': 4, 'unit_price': 7.5}),
+        ]"/>
+    </record>
+</odoo>
